@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dominó Online dos Amigos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Notificação Discreta Individual (Toast) -->
+  <div id="toast-alert" class="toast hidden"></div>
+
+  <!-- TELA DE ENTRADA / LOBBY -->
+  <div id="lobby-screen" class="screen">
+    <div class="card">
+      <h1>🁣 Dominó Online</h1>
+      <p class="subtitle">Crie uma sala ou entre com o código dos seus amigos</p>
+
+      <input type="text" id="player-name" placeholder="Seu apelido" maxlength="15" />
+      <input type="text" id="room-code" placeholder="Código da Sala (ex: MESA1)" maxlength="10" />
+
+      <label for="game-mode">Modo de Jogo (se for criar sala):</label>
+      <select id="game-mode">
+        <option value="classic7">Clássico (7 peças - 2 a 4 jogadores)</option>
+        <option value="dormes6">6 Peças / Dormes (2 a 4 jogadores)</option>
+        <option value="burrinha">Burrinha (2 a 4 jogadores - 3 a 7 peças)</option>
+      </select>
+
+      <button id="btn-join" class="btn primary">Entrar / Criar Sala</button>
+      <p id="error-box" class="error"></p>
+    </div>
+  </div>
+
+  <!-- TELA DA MESA DE JOGO -->
+  <div id="game-screen" class="screen hidden">
+    <header class="top-bar">
+      <div class="room-info">
+        <strong>Sala:</strong> <span id="display-room"></span> |
+        <strong>Modo:</strong> <span id="display-mode"></span>
+      </div>
+
+      <!-- Controles da Call de Voz (estilo Discord) -->
+      <div class="voice-controls">
+        <button id="btn-voice-join" class="btn-voice">🎧 Entrar na Call</button>
+        <button id="btn-voice-mute" class="btn-voice hidden">🎙️ Mutar</button>
+        <button id="btn-voice-leave" class="btn-voice danger hidden">📞 Sair da Call</button>
+      </div>
+
+      <div class="top-controls">
+        <button id="btn-sound" class="btn-icon" title="Ativar/Desativar Efeitos Sonoros">🔊</button>
+        <span id="boneyard-info">Monte: <strong id="boneyard-count">0</strong></span>
+        <button id="btn-leave-room" class="btn-leave">🚪 Sair da Sala</button>
+      </div>
+    </header>
+
+    <!-- Convite de Dupla Recebido -->
+    <div id="team-invite-banner" class="invite-banner hidden">
+      <span id="team-invite-text"></span>
+      <div class="invite-actions">
+        <button id="btn-accept-team" class="btn primary">✅ Aceitar</button>
+        <button id="btn-decline-team" class="btn warning">❌ Recusar</button>
+      </div>
+    </div>
+
+    <!-- Placar, Pontos, Rodadas e Duplas -->
+    <section id="players-bar" class="players-bar"></section>
+
+    <!-- Banner de Fim de Rodada ou Espera + Escolha de Lugares -->
+    <div id="status-banner" class="banner hidden">
+      <p id="banner-text"></p>
+
+      <!-- Mesa Quadrada de 4 Lugares -->
+      <div id="seating-container" class="seating-container hidden">
+        <span class="seating-hint">Escolha seu lugar na mesa (sentido anti-horário ↺):</span>
+        <div class="seating-square">
+          <button class="seat-slot" data-seat="0" id="seat-0"></button>
+          <button class="seat-slot" data-seat="1" id="seat-1"></button>
+          <div class="table-center-badge">MESA</div>
+          <button class="seat-slot" data-seat="3" id="seat-3"></button>
+          <button class="seat-slot" data-seat="2" id="seat-2"></button>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn primary hidden">Embaralhar e Iniciar Rodada</button>
+    </div>
+
+    <!-- Mesa onde as peças são embaralhadas ou jogadas -->
+    <main class="table-area">
+      <!-- Fase de Embaralhar e Puxar Peças -->
+      <div id="picking-area" class="picking-area hidden">
+        <p id="picking-instruction" class="picking-title">Embaralhando as peças...</p>
+        <div id="pool-grid" class="pool-grid"></div>
+      </div>
+
+      <!-- Fase de Jogo na Mesa -->
+      <div id="gameplay-area" class="gameplay-area">
+        <div class="ends-indicator">
+          <span>Ponta Esquerda: <strong id="left-end">-</strong></span>
+          <span>Ponta Direita: <strong id="right-end">-</strong></span>
+        </div>
+        <div id="board" class="board"></div>
+      </div>
+    </main>
+
+    <!-- Controles e Mão do Jogador -->
+    <footer class="player-dock">
+      <div class="dock-actions">
+        <span id="turn-indicator">Aguardando...</span>
+
+        <div class="action-buttons">
+          <button id="btn-draw" class="btn secondary hidden">Comprar Peça</button>
+          <button id="btn-pass" class="btn warning hidden">Passar a Vez</button>
+        </div>
+      </div>
+
+      <!-- Seletor de lado quando a peça encaixa nas duas pontas -->
+      <div id="side-picker" class="side-picker hidden">
+        <span>Jogar em qual ponta?</span>
+        <button id="pick-left" class="btn primary">⬅️ Esquerda</button>
+        <button id="pick-right" class="btn primary">Direita ➡️</button>
+        <button id="pick-cancel" class="btn secondary">Cancelar</button>
+      </div>
+
+      <div id="my-hand" class="hand"></div>
+    </footer>
+  </div>
+
+  <!-- Container oculto para players de áudio WebRTC -->
+  <div id="remote-audios"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
